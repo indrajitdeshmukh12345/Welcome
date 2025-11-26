@@ -1,0 +1,49 @@
+<!DOCTYPE html>
+<html lang="en">
+  <head>
+    <meta charset="utf-8"/>
+    <title>Simple CRUD Client for the Welcome Service</title>
+  </head>
+  <body>
+    <div>
+      <input type="text" id="guest_name" placeholder="guest name"/>
+      <select id="guest_lang">
+        <option value="en">en</option>
+        <option value="fr">fr</option>
+      </select>
+      <button type="button" onclick="ding_request();">ding</button>
+    </div>
+    <hr/>
+    <div>
+      <input type="text" id="lang" placeholder="language code"/>
+      <input type="text" id="msg" placeholder="welcome phrase"/>
+      <button type="button" onclick="create_request();">create</button>
+      <button type="button" onclick="update_request();">update</button>
+      <button type="button" onclick="delete_request();">delete</button>
+      <button type="button" onclick="read_all_request();">read all</button>
+    </div>
+    <hr/>
+    <div id="output">
+    </div>
+
+    <script>
+      function ding_request() {
+        // identify HTML elements and get data from form
+        const output = document.getElementById('output');
+        const name_val = document.getElementById('guest_name').value;
+        const lang_val = document.getElementById('guest_lang').value;
+        // set request URL, including optional guest name, encoding all user-
+        // supplied strings to prevent special characters messing up the URL
+        let url = 'http://localhost:8080/ding/' + encodeURIComponent(lang_val);
+        if (name_val != '') {
+          url += '?name=' + encodeURIComponent(name_val);
+        }
+        // send GET request and process response
+        fetch(url).
+          then(response => response.json()).
+          then(data => output.innerHTML = JSON.stringify(data)).
+          catch(error => output.innerHTML = error);
+      }
+    </script>
+  </body>
+</html>

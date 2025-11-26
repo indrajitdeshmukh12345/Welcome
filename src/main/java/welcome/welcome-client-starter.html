@@ -1,0 +1,60 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="utf-8"/>
+  <title>Simple Client for the Welcome Service</title>
+</head>
+<body>
+<div>
+  <!-- guest name input field -->
+  <input type="text" id="name" placeholder="guest name"/>
+
+  <!-- language selection element -->
+  <select id="lang">
+    <option value="en">English</option>
+    <option value="fr">Français</option>
+  </select>
+
+  <!-- ding button -->
+  <button type="button" onclick="ding_request();">ding</button>
+</div>
+
+<!-- HTML element to display the ding response -->
+<div id="ding_response" style="margin-top: 10px; font-size: 18px;">
+</div>
+
+<script>
+      // JS function sending ding request to server and handling response
+      function ding_request() {
+
+        const ding_response = document.getElementById('ding_response');
+
+        // read input values
+        const nameInput = document.getElementById('name').value;
+        const lang = document.getElementById('lang').value;
+
+        // protect special characters
+        const encodedName = encodeURIComponent(nameInput);
+
+        // build URL using the path-based language route
+        const url = `http://localhost:8080/ding/${lang}?name=${encodedName}`;
+
+        // send GET request
+        fetch(url)
+          .then(response => {
+            if (!response.ok) {
+              throw new Error(`HTTP error ${response.status}`);
+            }
+            return response.json();
+          })
+          .then(data => {
+            // Only display the actual welcome message (not whole JSON)
+            ding_response.innerHTML = data.msg;
+          })
+          .catch(error => {
+            ding_response.innerHTML = "ERROR: " + error;
+          });
+      }
+    </script>
+</body>
+</html>
